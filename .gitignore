@@ -1,0 +1,29 @@
+# --- secrets: NEVER commit (the *.example files ARE committed as templates) ---
+billbot.env
+billbot.env.*
+cards.txt
+cards.txt.*
+!billbot.env.example
+!cards.txt.example
+
+# --- logs ---
+*.log
+
+# --- Claude Code's private working notes (contains VPS/infra details; not for users).
+#     The public, secret-free agent guide is AGENTS.md. ---
+CLAUDE.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

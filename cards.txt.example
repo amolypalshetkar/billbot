@@ -1,0 +1,80 @@
+# cards.txt — your credit cards, one per line. Copy this file to "cards.txt" and edit.
+# This .example file is safe to commit; cards.txt is PRIVATE (gitignored, chmod 600).
+#
+# FORMAT, up to five fields separated by " | " (last one optional):
+#
+#     bank | card last-4 | PDF password | sender email | due day
+#
+#   • bank         = a short keyword (used as the label), e.g. hdfcbank, sbicard.
+#   • card last-4  = the last 4 digits of that card.
+#   • PDF password = the password that opens that bank's statement PDF (blank if none).
+#                    Use "skip" if the statement's total is an image, not text (e.g. HSBC):
+#                    billbot can't read those, so it shows "check email" instead of a
+#                    wrong number scraped from the fine print.
+#   • sender email = the address the statement comes from; matched against the From line
+#                    so only that bank's mail is scanned. Can be the full address or
+#                    just "@domain". Leave blank to match on the bank keyword instead.
+#   • due day      = day-of-month (1-31) the bill is due. This is the ONLY source of due
+#                    dates — billbot does NOT parse them from statements (unreliable). Verify
+#                    it ONCE from a real statement and add it; a fixed DAY stays correct every
+#                    month (unlike a full date), and billbot shows the next occurrence of that
+#                    day, so it's never wrongly "overdue". A card with no due day shows a
+#                    "⚠ add due day" nudge in the digest. e.g. HSBC `... | 7`, Axis `... | 12`.
+#
+# TO USE: find your bank below, delete the leading "#", and replace 0000 with your
+# card's last 4 digits and PDFPASS with its PDF password. Two cards at one bank = two
+# lines. Tip: search Gmail "from:(the sender email)" to find your statement fast.
+# NOTE: many banks moved to RBI "@<bank>.bank.in" domains in 2025-26 — if a line below
+# never matches, open a real statement and copy its exact From address into field 4.
+#
+# ===========================================================================
+# --- Largest issuers ---
+# hdfcbank        | 0000 | PDFPASS | Emailstatements.cards@hdfcbank.bank.in
+# sbicard         | 0000 | PDFPASS | Statements@sbicard.com
+# icici           | 0000 | PDFPASS | credit_cards@icici.bank.in
+# axisbank        | 0000 | PDFPASS | cc.statements@axis.bank.in
+#
+# --- Other private banks ---
+# kotak           | 0000 | PDFPASS | @kotak.com
+# indusind        | 0000 | PDFPASS | creditcard.estatements@indusind.com
+# rblbank         | 0000 | PDFPASS | @rblbank.com
+# yesbank         | 0000 | PDFPASS | @yesbank.in
+# idfcfirstbank   | 0000 | PDFPASS | statement@idfcfirstbank.com
+# federalbank     | 0000 | PDFPASS | @federalbank.co.in
+# csb             | 0000 | PDFPASS | @csb.co.in
+# southindianbank | 0000 | PDFPASS | @sib.co.in
+# kvb             | 0000 | PDFPASS | @kvbmail.com
+# dcbbank         | 0000 | PDFPASS | @dcbbank.com
+#
+# --- Public sector banks ---
+# bobcard         | 0000 | PDFPASS | @bobfinancial.com
+# pnb             | 0000 | PDFPASS | @pnb.co.in
+# bankofindia     | 0000 | PDFPASS | @bankofindia.co.in
+# unionbank       | 0000 | PDFPASS | @unionbankofindia.com
+# canarabank      | 0000 | PDFPASS | @canarabank.com
+# indianbank      | 0000 | PDFPASS | @indianbank.co.in
+# iob             | 0000 | PDFPASS | @iob.in
+# centralbank     | 0000 | PDFPASS | @centralbank.co.in
+# idbi            | 0000 | PDFPASS | @idbi.co.in
+#
+# --- Small finance banks ---
+# aubank          | 0000 | PDFPASS | @aubank.in
+# unity           | 0000 | PDFPASS | @theunitybank.com
+#
+# --- Foreign banks ---
+# hsbc            | 0000 | skip | creditcardstatement@mail.hsbc.bank.in | 7   # image total -> check email; due day 7
+# americanexpress | 0000 | PDFPASS | @americanexpress.com
+# standardchart   | 0000 | PDFPASS | @sc.com
+# dbs             | 0000 | PDFPASS | @dbs.com
+# sbmbank         | 0000 | PDFPASS | @sbmbank.co.in
+#
+# --- Co-brand / fintech cards (statement usually comes from the sponsor bank) ---
+# tataneu         | 0000 | PDFPASS | @hdfcbank.bank.in
+# amazon          | 0000 | PDFPASS | @icici.bank.in
+# jupiter         | 0000 | PDFPASS | noreply@jupiter.money
+# scapia  — password changes monthly, but amount+date are in the email, so leave pwd blank:
+# scapia          | 0000 |  | scapiacards@federalbank.co.in
+# onecard         | 0000 | PDFPASS | @getonecard.app
+# kiwi            | 0000 | PDFPASS | estatements@aubank.in
+# slice           | 0000 | PDFPASS | @sliceit.com
+# uni             | 0000 | PDFPASS | @uni.club

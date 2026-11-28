@@ -1,0 +1,39 @@
+name: billbot
+
+# Runs billbot daily in GitHub's cloud — no server of your own needed.
+# Setup: fork the repo, then add your secrets under
+#   Settings → Secrets and variables → Actions → New repository secret
+# Required secrets:
+#   IMAP_USER, IMAP_PASS  — your Gmail + App Password
+#   CARDS                 — your whole cards.txt content (bank | last-4 | PDF password | sender email, one per line)
+# Everything else is optional (see the env block below).
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 09:00 IST daily. GitHub cron is UTC, so IST − 5:30.
+  workflow_dispatch: {}     # adds a "Run workflow" button on the Actions tab, for testing
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest   # python3 is pre-installed
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pypdf (reads password-protected statement PDFs)
+        run: pip install "pypdf[crypto]" "pypdfium2>=5"
+      - name: Write cards.txt from the CARDS secret
+        env:
+          CARDS: ${{ secrets.CARDS }}
+        run: printf '%s\n' "$CARDS" > cards.txt
+      - name: Send bill digest
+        env:
+          # --- required ---
+          IMAP_USER: ${{ secrets.IMAP_USER }}
+          IMAP_PASS: ${{ secrets.IMAP_PASS }}
+          # --- optional: leave the secret unset to use the code default ---
+          NOTIFY: ${{ secrets.NOTIFY }}                 # set to 'telegram' to ping Telegram instead of email
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}     # mail the digest elsewhere (default: yourself)
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }} # only if NOTIFY=telegram
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BILL_CARDS: ${{ secrets.BILL_CARDS }}         # restrict to these last-4s (optional)
+          BILL_SCOPE: ${{ secrets.BILL_SCOPE }}         # month (default) | window
+        run: python3 billbot.py
