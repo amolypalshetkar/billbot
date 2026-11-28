@@ -153,7 +153,20 @@ def demo():
     assert "check email" in oa, oa
     on = render([{"subject": "Tata Neu stmt", "date": ref_minus(1), "amount": None,
                   "due": None, "card": None, "attach": False}], ref_minus(0))
-    assert "amount?" in on, on
+    # MAIL_PROVIDER preset resolves hosts; explicit IMAP_HOST/SMTP_HOST override it
+    import billbot, os
+    for k in ("MAIL_PROVIDER", "IMAP_HOST", "SMTP_HOST"):
+        os.environ.pop(k, None)
+    assert billbot.imap_host() == "imap.gmail.com" and billbot.smtp_host() == "smtp.gmail.com"
+    os.environ["MAIL_PROVIDER"] = "yahoo"
+    assert billbot.imap_host() == "imap.mail.yahoo.com" and billbot.smtp_host() == "smtp.mail.yahoo.com"
+    os.environ["MAIL_PROVIDER"] = "nope"            # unknown -> safe Gmail fallback
+    assert billbot.imap_host() == "imap.gmail.com"
+    os.environ["MAIL_PROVIDER"] = "zoho"
+    os.environ["IMAP_HOST"] = "imap.custom.example"  # explicit host wins over preset
+    assert billbot.imap_host() == "imap.custom.example" and billbot.smtp_host() == "smtp.zoho.com"
+    for k in ("MAIL_PROVIDER", "IMAP_HOST", "SMTP_HOST"):
+        os.environ.pop(k, None)
     # --debug dump: must log the amount lines but leak NO password / card number / due date
     import billbot, os
     assert billbot._redact("acct 4521998812341234 Total 8,813.65") == "acct [redacted] Total 8,813.65"

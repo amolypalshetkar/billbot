@@ -9,6 +9,9 @@ cards.txt.*
 # --- logs ---
 *.log
 
+# --- local research/notes, not published yet ---
+docs/
+
 # --- Claude Code's private working notes (contains VPS/infra details; not for users).
 #     The public, secret-free agent guide is AGENTS.md. ---
 CLAUDE.md

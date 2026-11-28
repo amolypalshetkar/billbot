@@ -14,7 +14,9 @@ Install:  pip install "pypdf[crypto]" "pypdfium2>=5".
 
 Cards live in cards.txt (one line per card: "bank | last-4 | PDF password | sender
 email"); each entry's email/keyword is the sender filter. Login + notify live in env:
-    IMAP_HOST        default imap.gmail.com
+    MAIL_PROVIDER    gmail (default) | yahoo | zoho | zoho.in | rediffmailpro
+                     -- fills IMAP_HOST + SMTP_HOST for you (needs an app password)
+    IMAP_HOST        override the host (wins over MAIL_PROVIDER); default imap.gmail.com
     IMAP_USER        mailbox login
     IMAP_PASS        mailbox password / Gmail app password
     IMAP_FOLDER      default INBOX
@@ -332,9 +334,33 @@ def load_cards(path=CARDS_PATH):
         return []
 
 
+# Email providers billbot works with out of the box: basic-auth IMAP + implicit-SSL
+# SMTP (port 465), same as Gmail. Set MAIL_PROVIDER to one of these names and the
+# hosts are filled in; or set IMAP_HOST/SMTP_HOST yourself (those win). Each needs an
+# app password with 2FA on. NOT here: Outlook/Microsoft 365 (OAuth2 only, unsupported)
+# and FREE Zoho / FREE Rediffmail (no IMAP — paid tiers only). (imap_host, smtp_host)
+PROVIDERS = {
+    "gmail":         ("imap.gmail.com",         "smtp.gmail.com"),
+    "yahoo":         ("imap.mail.yahoo.com",    "smtp.mail.yahoo.com"),
+    "zoho":          ("imap.zoho.com",          "smtp.zoho.com"),      # paid plan; enable IMAP first
+    "zoho.in":       ("imap.zoho.in",           "smtp.zoho.in"),       # Zoho India data centre
+    "rediffmailpro": ("imap.rediffmailpro.com", "smtp.rediffmailpro.com"),  # paid Rediffmail Pro
+}
+
+
+def imap_host():
+    # Explicit IMAP_HOST wins; else the MAIL_PROVIDER preset; else Gmail.
+    p = PROVIDERS.get(os.environ.get("MAIL_PROVIDER", "").strip().lower())
+    return os.environ.get("IMAP_HOST") or (p[0] if p else "imap.gmail.com")
+
+
+def smtp_host():
+    p = PROVIDERS.get(os.environ.get("MAIL_PROVIDER", "").strip().lower())
+    return os.environ.get("SMTP_HOST") or (p[1] if p else "smtp.gmail.com")
+
+
 def fetch_bills(cards):
-    host = os.environ.get("IMAP_HOST", "imap.gmail.com")
-    M = imaplib.IMAP4_SSL(host)
+    M = imaplib.IMAP4_SSL(imap_host())
     try:
         M.login(os.environ["IMAP_USER"], os.environ["IMAP_PASS"])
     except imaplib.IMAP4.error:
@@ -648,8 +674,7 @@ def send_email(text, html_body=None):
         qr = _qr_bytes()
         if qr:  # inline the UPI QR via Content-ID (Gmail blocks data: image URIs)
             msg.get_payload()[1].add_related(qr, "image", "jpeg", cid="<billbotqr>")
-    host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-    with smtplib.SMTP_SSL(host, int(os.environ.get("SMTP_PORT", "465")), timeout=30) as s:
+    with smtplib.SMTP_SSL(smtp_host(), int(os.environ.get("SMTP_PORT", "465")), timeout=30) as s:
         s.login(os.environ["IMAP_USER"], os.environ["IMAP_PASS"])
         s.send_message(msg)
 
@@ -714,7 +739,7 @@ def first_run_setup(path=ENV_PATH):
         user = input("Gmail address: ").strip()
         pw = getpass.getpass("Gmail App Password (hidden): ").replace(" ", "").strip()
         try:
-            M = imaplib.IMAP4_SSL(os.environ.get("IMAP_HOST", "imap.gmail.com"))
+            M = imaplib.IMAP4_SSL(imap_host())
             M.login(user, pw)
             M.logout()
             print("  ✓ login works.\n")

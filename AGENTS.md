@@ -8,8 +8,9 @@ and it has everything it needs. No secrets live here; it is safe to share.
 
 One Python file (`billbot.py`) that emails you a daily credit-card bill reminder.
 Each run it:
-1. reads your Gmail over IMAP and keeps this month's statement emails from the
-   banks you listed in `cards.txt`,
+1. reads your mailbox over IMAP (Gmail by default; also Yahoo, paid Zoho, or
+   Rediffmail Pro via `MAIL_PROVIDER`) and keeps this month's statement emails
+   from the banks you listed in `cards.txt`,
 2. opens each card's **password-protected statement PDF** to read the amount,
 3. sends one digest — emailed to you by default, or to Telegram
    (`NOTIFY=telegram`), or printed to the console (`NOTIFY=console`).
@@ -36,6 +37,7 @@ Verification on — plain login is blocked.
 | You want to… | Do this |
 |---|---|
 | Add / change a card | Edit `cards.txt` (one line per card, `\|`-separated). |
+| Use a non-Gmail mailbox | In `billbot.env`: `MAIL_PROVIDER=yahoo` \| `zoho` \| `zoho.in` \| `rediffmailpro` (app password each). Outlook/M365 unsupported (OAuth2 only); free Zoho/Rediff have no IMAP. |
 | Send to Telegram instead of email | In `billbot.env`: `NOTIFY=telegram` + `TELEGRAM_TOKEN` + `TELEGRAM_CHAT_ID`. |
 | Test without sending | `DRY_RUN=1 python3 billbot.py` (prints the digest, sends nothing). |
 | A bank's amount is blank/wrong | `python3 billbot.py --debug` → review `billbot-debug.log`, email it to the author (see README). |

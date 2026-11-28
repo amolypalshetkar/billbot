@@ -105,13 +105,32 @@ Two private files, both gitignored and `chmod 600`:
 - **`billbot.env`** — your Gmail login + how to notify. Only `IMAP_USER` and
   `IMAP_PASS` (App Password) are required; the digest is **emailed to yourself**
   by default. For Telegram instead, set `NOTIFY=telegram` + `TELEGRAM_TOKEN` +
-  `TELEGRAM_CHAT_ID`. Optional: `NOTIFY_EMAIL`, `BILL_CARDS`, `BILL_FROM`,
-  `BILL_SCOPE`, `IMAP_HOST`, `IMAP_FOLDER`, `DRY_RUN`.
+  `TELEGRAM_CHAT_ID`. Optional: `MAIL_PROVIDER` (see below), `NOTIFY_EMAIL`,
+  `BILL_CARDS`, `BILL_FROM`, `BILL_SCOPE`, `IMAP_HOST`, `IMAP_FOLDER`, `DRY_RUN`.
   See `billbot.env.example`.
 - **`cards.txt`** — your cards, one per line:
   `bank | card last-4 | PDF password | sender email | due day`. The sender email
   (or bank keyword) filters which mail is scanned; the due day is the only
   source of due dates. See `cards.txt.example`.
+
+## Supported email providers
+
+billbot reads your mailbox over IMAP and (for email digests) sends over SMTP, with
+an **app password** — so any provider that allows app-password IMAP works. Set
+`MAIL_PROVIDER` in `billbot.env` and the hosts are filled in for you:
+
+| Provider | `MAIL_PROVIDER` | Works? | Notes |
+|---|---|:---:|---|
+| **Gmail** | `gmail` (default) | ✅ | App Password + 2-Step Verification. |
+| **Yahoo Mail** | `yahoo` | ✅ | Generate an app password in Yahoo Account Security. |
+| **Zoho Mail** | `zoho` / `zoho.in` | ✅ | **Paid plans only** (free Zoho has no IMAP). Enable IMAP in settings; use `zoho.in` for India. |
+| **Rediffmail Pro** | `rediffmailpro` | ✅ | **Paid** Rediffmail Pro (free Rediffmail is POP-only — not supported). |
+| **Outlook / Hotmail / Microsoft 365** | — | ❌ | Microsoft requires OAuth2; basic auth / app passwords were disabled. |
+
+Not on the list? Any app-password IMAP host works — set `IMAP_HOST` / `SMTP_HOST`
+directly (they override `MAIL_PROVIDER`). On Outlook or a free Zoho/Rediff account,
+the simplest fix is to **auto-forward** your statement emails into a Gmail account
+and point billbot there.
 
 ## A bank isn't working? Run `--debug`
 
