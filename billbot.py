@@ -667,7 +667,10 @@ def send_email(text, html_body=None):
     # BILL_FROM, so next run won't re-ingest this digest as a bill.
     msg["Subject"] = DIGEST_SUBJECT % datetime.now().strftime("%d %b")
     msg["From"] = os.environ["IMAP_USER"]
-    msg["To"] = os.environ.get("NOTIFY_EMAIL", os.environ["IMAP_USER"])
+    # `or` not .get(default): the GitHub workflow injects an unset NOTIFY_EMAIL
+    # secret as "" (present but empty), which .get() keeps -> empty To. Treat
+    # empty as unset and send to yourself.
+    msg["To"] = os.environ.get("NOTIFY_EMAIL") or os.environ["IMAP_USER"]
     msg.set_content(text.replace("*", ""))  # plain-text fallback (strip TG markdown)
     if html_body:
         msg.add_alternative(html_body, subtype="html")
