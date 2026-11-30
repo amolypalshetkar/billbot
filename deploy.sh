@@ -3,7 +3,7 @@
 # Secrets (billbot.env) and logs are NEVER pushed — you fill billbot.env on the box once.
 #
 #   ./deploy.sh            # push code
-#   ./deploy.sh --cron     # push code + install the daily 9am IST cron line if missing
+#   ./deploy.sh --cron     # push code + install the daily 9pm IST cron line if missing
 #
 # Override the target if needed:
 #   SSH_KEY=~/.ssh/oracle_cloud.pem  VPS=ubuntu@141.148.196.30  REMOTE_DIR=~/billbot  ./deploy.sh
@@ -40,7 +40,7 @@ if ! $SSH "test -f $REMOTE_DIR/cards.txt"; then
 fi
 
 if [[ "${1:-}" == "--cron" ]]; then
-  LINE="0 9 * * * $REMOTE_DIR/billbot.py >> $REMOTE_DIR/billbot.log 2>&1"
+  LINE="0 21 * * * $REMOTE_DIR/billbot.py >> $REMOTE_DIR/billbot.log 2>&1"
   # Strip the obsolete run.sh wrapper line from older deploys, else it + billbot.py both
   # fire at 9am and the digest sends twice. (billbot.py now self-loads its env via __file__.)
   $SSH "crontab -l 2>/dev/null | grep -qF '$REMOTE_DIR/run.sh' && \
@@ -49,7 +49,7 @@ if [[ "${1:-}" == "--cron" ]]; then
   # finds billbot.env/cards.txt next to itself via __file__, so no wrapper/cd is needed.)
   $SSH "( crontab -l 2>/dev/null | grep -qF '$REMOTE_DIR/billbot.py' ) || \
         ( ( crontab -l 2>/dev/null; echo 'CRON_TZ=Asia/Kolkata'; echo '$LINE' ) | crontab - )"
-  echo "→ cron ensured (9:00 IST daily). Current crontab:"
+  echo "→ cron ensured (21:00 IST daily). Current crontab:"
   $SSH "crontab -l"
 fi
 
