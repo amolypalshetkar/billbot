@@ -374,7 +374,9 @@ def fetch_bills(cards):
     # "no bill" on/after the 1st until the next statement landed. WINDOW_DAYS is sized to
     # always contain each card's most recent statement (cycles are ~30 days apart); dedup
     # keeps the newest per card, so this cycle's bill carries forward until the next one.
-    since_dt = datetime.now() - timedelta(days=int(os.environ.get("WINDOW_DAYS", "45")))
+    # `or "45"`: an unset GitHub Actions secret arrives as "" (not missing), so .get's
+    # default wouldn't fire and int("") would blow up -- same trap as NOTIFY_EMAIL.
+    since_dt = datetime.now() - timedelta(days=int(os.environ.get("WINDOW_DAYS") or "45"))
     _, data = M.search(None, "SINCE", since_dt.strftime("%d-%b-%Y"))
     ids = data[0].split()
     only_cards = {c.strip() for c in os.environ.get("BILL_CARDS", "").split(",") if c.strip()}
