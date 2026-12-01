@@ -4,11 +4,12 @@
 Run once per day from cron on the VPS:
     0 9 * * *  cd /path && /usr/bin/python3 billbot.py >> billbot.log 2>&1
 
-Each run finds this month's bill emails (BILL_SCOPE=window instead scans the last
-WINDOW_DAYS), opens each card's password-protected statement PDF to read the amount
-+ due date (passwords come from cards.txt), and sends ONE digest. A bill reappears
-every day for as long as it stays in scope -- the daily reminder, with no state to
-store because IMAP is the source of truth. Reading PDFs uses a hybrid: pypdf for most,
+Each run finds recent bill emails (the last WINDOW_DAYS, default 45 -- wide enough to
+always catch each card's latest statement, which arrives in the PRIOR calendar month),
+opens each card's password-protected statement PDF to read the amount + due date
+(passwords come from cards.txt), and sends ONE digest. A card's current bill reappears
+every day until next cycle's statement replaces it -- the daily reminder, with no state
+to store because IMAP is the source of truth. Reading PDFs uses a hybrid: pypdf for most,
 pypdfium2 (Chrome's PDFium) for fonts pypdf can't read; pypdf's AES needs cryptography.
 Install:  pip install "pypdf[crypto]" "pypdfium2>=5".
 
@@ -29,8 +30,7 @@ email"); each entry's email/keyword is the sender filter. Login + notify live in
     SMTP_HOST/PORT   default smtp.gmail.com / 465 (only if NOTIFY=email, non-Gmail)
     TELEGRAM_TOKEN   bot token        (only if NOTIFY=telegram)
     TELEGRAM_CHAT_ID chat id to message (only if NOTIFY=telegram)
-    BILL_SCOPE       month (default) | window
-    WINDOW_DAYS      default 15, used only when BILL_SCOPE=window
+    WINDOW_DAYS      how many days back to scan for statements (default 45)
     DRY_RUN          if set, print instead of sending (no creds needed to test)
 """
 import email
@@ -369,12 +369,14 @@ def fetch_bills(cards):
             "Password — not your normal password — with 2-Step Verification on; see "
             "SETUP.md. Fix IMAP_PASS in billbot.env, or delete billbot.env to redo setup.")
     M.select(os.environ.get("IMAP_FOLDER", "INBOX"))
-    # Default: only this calendar month's mail (statements arrive monthly).
-    # BILL_SCOPE=window falls back to a rolling WINDOW_DAYS.
-    if os.environ.get("BILL_SCOPE", "month") == "window":
-        since_dt = datetime.now() - timedelta(days=int(os.environ.get("WINDOW_DAYS", "15")))
-    else:
-        since_dt = datetime.now().replace(day=1)
+    # Rolling lookback (not the calendar month): a statement arrives ~2-3 weeks before
+    # its due date, usually in the PRIOR calendar month, so anchoring to day-1 showed
+    # "no bill" on/after the 1st until the next statement landed. WINDOW_DAYS is sized to
+    # always contain each card's most recent statement (cycles are ~30 days apart); dedup
+    # keeps the newest per card, so this cycle's bill carries forward until the next one.
+    # `or "45"`: an unset GitHub Actions secret arrives as "" (not missing), so .get's
+    # default wouldn't fire and int("") would blow up -- same trap as NOTIFY_EMAIL.
+    since_dt = datetime.now() - timedelta(days=int(os.environ.get("WINDOW_DAYS") or "45"))
     _, data = M.search(None, "SINCE", since_dt.strftime("%d-%b-%Y"))
     ids = data[0].split()
     only_cards = {c.strip() for c in os.environ.get("BILL_CARDS", "").split(",") if c.strip()}
@@ -578,7 +580,7 @@ def render(bills, today, cards=(), as_html=False):
         if c["card"] and c["card"] not in seen:
             lab = bank_label(c["from"])
             lab = lab if lab != "Card" else c["from"].title()
-            rows.append(("%s ••%s" % (lab, c["card"]), "no bill this month", ""))
+            rows.append(("%s ••%s" % (lab, c["card"]), "no recent bill", ""))
     if not rows:
         return None
     month = today.strftime("%B %Y")

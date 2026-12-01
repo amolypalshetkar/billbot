@@ -10,7 +10,10 @@ name: billbot
 
 on:
   schedule:
-    - cron: "30 3 * * *"   # 09:00 IST daily. GitHub cron is UTC, so IST − 5:30.
+    - cron: "37 3 * * *"   # ~09:07 IST daily (UTC, IST − 5:30). Off the round :00/:30
+                           # minutes GitHub drops most. Scheduled runs are still
+                           # best-effort — GitHub may delay or skip them; the VPS cron
+                           # is the reliable path, this is the no-server backup.
   workflow_dispatch: {}     # adds a "Run workflow" button on the Actions tab, for testing
 
 jobs:
@@ -35,5 +38,5 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }} # only if NOTIFY=telegram
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BILL_CARDS: ${{ secrets.BILL_CARDS }}         # restrict to these last-4s (optional)
-          BILL_SCOPE: ${{ secrets.BILL_SCOPE }}         # month (default) | window
+          WINDOW_DAYS: ${{ secrets.WINDOW_DAYS }}       # days back to scan for statements (default 45)
         run: python3 billbot.py
