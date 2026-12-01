@@ -28,7 +28,7 @@ Total due: ₹66,363.65
 • Axis ••7193 ·          ₹8,813.65 · due 30 Nov
 • HDFC ••4821 ·            ₹42,350 · due 02 Dec
 • HSBC ••3344 ·        check email · due 08 Dec
-• IDFC ••9274 · no bill this month
+• IDFC ••9274 · no recent bill
 
 ```
 
@@ -37,8 +37,8 @@ Reading it:
 - **`check email`** — the statement is an image-only summary (e.g. HSBC, marked
   with the `skip` password), so billbot won't guess the amount — it tells you to
   open the mail yourself. It never shows a number it isn't sure of.
-- **`no bill this month`** — a card in `cards.txt` with no statement yet this
-  month, so you know it was checked, not missed.
+- **`no recent bill`** — a card in `cards.txt` whose latest statement isn't in the
+  scan window (default last 45 days), so you know it was checked, not missed.
 
 The e-mailed version is the same list as a tidy table with your UPI QR in the
 footer; Telegram gets the text above.
@@ -106,7 +106,7 @@ Two private files, both gitignored and `chmod 600`:
   `IMAP_PASS` (App Password) are required; the digest is **emailed to yourself**
   by default. For Telegram instead, set `NOTIFY=telegram` + `TELEGRAM_TOKEN` +
   `TELEGRAM_CHAT_ID`. Optional: `MAIL_PROVIDER` (see below), `NOTIFY_EMAIL`,
-  `BILL_CARDS`, `BILL_FROM`, `BILL_SCOPE`, `IMAP_HOST`, `IMAP_FOLDER`, `DRY_RUN`.
+  `BILL_CARDS`, `BILL_FROM`, `WINDOW_DAYS`, `IMAP_HOST`, `IMAP_FOLDER`, `DRY_RUN`.
   See `billbot.env.example`.
 - **`cards.txt`** — your cards, one per line:
   `bank | card last-4 | PDF password | sender email | due day`. The sender email

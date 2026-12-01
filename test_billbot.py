@@ -126,12 +126,12 @@ def demo():
                   "due": datetime(2026, 11, 20).date(), "card": "1234"}],
                 datetime(2026, 11, 27).date())
     assert "due 20 Nov (overdue)" in od, od
-    # a cards.txt card with no statement this month is reported as "no bill this month"
+    # a cards.txt card with no statement in the scan window is reported as "no recent bill"
     nb = render([{"subject": "SBI statement", "date": ref_minus(1), "amount": "100",
                   "due": None, "card": "6090"}], datetime(2026, 11, 24).date(),
                 cards=[{"from": "sbicard", "card": "6090"}, {"from": "idfcfirstbank", "card": "9274"}])
-    assert "IDFC ••9274 · no bill this month" in nb, nb
-    assert "no bill this month" not in nb.split("6090")[0], nb  # 6090 has a bill, not reported
+    assert "IDFC ••9274 · no recent bill" in nb, nb
+    assert "no recent bill" not in nb.split("6090")[0], nb  # 6090 has a bill, not reported
     html_out = render([{"subject": "HDFC Bank statement", "date": ref_minus(2),
                         "amount": "12345.67", "due": datetime(2026, 12, 5).date(),
                         "card": "1234"}], datetime(2026, 11, 24).date(), as_html=True)
