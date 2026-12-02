@@ -20,7 +20,7 @@ jobs:
   remind:
     runs-on: ubuntu-latest   # python3 is pre-installed
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install pypdf (reads password-protected statement PDFs)
         run: pip install "pypdf[crypto]" "pypdfium2>=5"
       - name: Write cards.txt from the CARDS secret
