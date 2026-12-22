@@ -106,6 +106,7 @@ Two private files, both gitignored and `chmod 600`:
   `IMAP_PASS` (App Password) are required; the digest is **emailed to yourself**
   by default. For Telegram instead, set `NOTIFY=telegram` + `TELEGRAM_TOKEN` +
   `TELEGRAM_CHAT_ID`. Optional: `MAIL_PROVIDER` (see below), `NOTIFY_EMAIL`,
+  `NOTIFY_CC` (comma-separated extra recipients Cc'd on the email digest),
   `BILL_CARDS`, `BILL_FROM`, `WINDOW_DAYS`, `IMAP_HOST`, `IMAP_FOLDER`, `DRY_RUN`.
   See `billbot.env.example`.
 - **`cards.txt`** — your cards, one per line:
