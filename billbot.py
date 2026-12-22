@@ -27,6 +27,7 @@ email"); each entry's email/keyword is the sender filter. Login + notify live in
     BILL_CARDS       comma-separated last-4s to restrict the digest to (optional)
     NOTIFY           email (default) | telegram | console (print to stdout, send nothing)
     NOTIFY_EMAIL     where to mail the digest (default: IMAP_USER, i.e. yourself)
+    NOTIFY_CC        extra recipients, comma-separated (optional)
     SMTP_HOST/PORT   default smtp.gmail.com / 465 (only if NOTIFY=email, non-Gmail)
     TELEGRAM_TOKEN   bot token        (only if NOTIFY=telegram)
     TELEGRAM_CHAT_ID chat id to message (only if NOTIFY=telegram)
@@ -673,6 +674,8 @@ def send_email(text, html_body=None):
     # secret as "" (present but empty), which .get() keeps -> empty To. Treat
     # empty as unset and send to yourself.
     msg["To"] = os.environ.get("NOTIFY_EMAIL") or os.environ["IMAP_USER"]
+    if os.environ.get("NOTIFY_CC"):  # comma-separated extra recipients
+        msg["Cc"] = os.environ["NOTIFY_CC"]
     msg.set_content(text.replace("*", ""))  # plain-text fallback (strip TG markdown)
     if html_body:
         msg.add_alternative(html_body, subtype="html")
